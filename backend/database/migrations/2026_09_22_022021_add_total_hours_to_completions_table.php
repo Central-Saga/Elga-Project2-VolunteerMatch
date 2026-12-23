@@ -10,9 +10,9 @@ return new class extends Migration
     {
         Schema::table('completions', function (Blueprint $table) {
             $table->decimal('total_hours', 5, 2)
-                    ->unsigned()
-                    ->nullable()
-                    ->after('status');
+                ->unsigned()
+                ->nullable()
+                ->after('status');
         });
     }
 

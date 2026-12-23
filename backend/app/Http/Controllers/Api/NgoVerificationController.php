@@ -5,8 +5,12 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SubmitNgoVerificationRequest;
 use App\Http\Resources\VerificationRecordResource;
+use App\Models\VerificationRecord;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class NgoVerificationController extends Controller
 {
@@ -14,7 +18,7 @@ class NgoVerificationController extends Controller
     {
         $ngo = $request->user()->ngoProfile;
 
-        if (!$ngo) {
+        if (! $ngo) {
             return response()->json([
                 'message' => 'NGO profile not found.',
             ], 404);
@@ -38,7 +42,7 @@ class NgoVerificationController extends Controller
     {
         $ngo = $request->user()->ngoProfile;
 
-        if (!$ngo) {
+        if (! $ngo) {
             return response()->json([
                 'message' => 'NGO profile not found. Please complete your organization profile first.',
             ], 404);
@@ -96,47 +100,59 @@ class NgoVerificationController extends Controller
 
         $validated = $request->validated();
 
-        /*
-        |--------------------------------------------------------------------------
-        | Create new verification
-        |--------------------------------------------------------------------------
-        |
-        | Resubmit diperbolehkan kalau verification sebelumnya rejected.
-        |
-        */
+        $evidenceReference = $validated['evidence_reference'] ?? null;
+        if ($request->hasFile('evidence_file')) {
+            $path = $request->file('evidence_file')->store('verifications', 'local');
+            $evidenceReference = $path;
+        } elseif ($request->hasFile('evidence_image')) {
+            $path = $request->file('evidence_image')->store('verifications', 'local');
+            $evidenceReference = $path;
+        }
 
         $verification = $ngo
             ->verificationRecords()
             ->create([
                 'status' => 'submitted',
-
-                'evidence_reference' =>
-                    $validated['evidence_reference'],
-
-                'notes' =>
-                    $validated['notes'] ?? null,
-
+                'evidence_reference' => $evidenceReference,
+                'notes' => $validated['notes'] ?? null,
                 'submitted_at' => now(),
-
                 'reviewed_at' => null,
-
                 'reviewer_id' => null,
             ]);
-
-        /*
-        |--------------------------------------------------------------------------
-        | Sync NGO verification status
-        |--------------------------------------------------------------------------
-        */
 
         $ngo->update([
             'verification_status' => 'submitted',
         ]);
 
+        $signedUrl = str_starts_with((string) $evidenceReference, 'verifications/')
+            ? URL::temporarySignedRoute(
+                'ngo.verification.evidence',
+                now()->addMinutes(30),
+                ['verification' => $verification->id]
+            )
+            : null;
+
         return response()->json([
             'message' => 'NGO verification submitted successfully.',
             'verification_status' => 'submitted',
+            'signed_evidence_url' => $signedUrl,
             'verification' => (new VerificationRecordResource($verification))->resolve($request),
         ], 201);
+    }
+
+    public function downloadEvidence(Request $request, int $verification): StreamedResponse|JsonResponse
+    {
+        if (! $request->hasValidSignature()) {
+            return response()->json(['message' => 'Invalid or expired signed URL.'], 403);
+        }
+
+        $record = VerificationRecord::findOrFail($verification);
+        $path = (string) $record->evidence_reference;
+
+        if (! str_starts_with($path, 'verifications/') || ! Storage::disk('local')->exists($path)) {
+            return response()->json(['message' => 'Evidence file not found.'], 404);
+        }
+
+        return Storage::disk('local')->download($path);
     }
 }

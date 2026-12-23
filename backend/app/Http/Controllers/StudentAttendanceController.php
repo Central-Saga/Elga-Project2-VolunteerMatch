@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Attendance;
-use App\Models\Application;
 use App\Http\Resources\AttendanceResource;
+use App\Models\Application;
+use App\Models\Attendance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -23,7 +23,7 @@ class StudentAttendanceController extends Controller
 
         $project = $application->project;
 
-        if (!$project) {
+        if (! $project) {
             return response()->json([
                 'message' => 'Project not found.',
             ], 404);

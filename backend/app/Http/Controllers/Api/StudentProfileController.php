@@ -78,8 +78,7 @@ class StudentProfileController extends Controller
         );
 
         $profile->update([
-            'profile_completion' =>
-                $completion,
+            'profile_completion' => $completion,
         ]);
     }
 }

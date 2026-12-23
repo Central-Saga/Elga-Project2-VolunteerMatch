@@ -3,140 +3,53 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\AttachCookieBearerToken;
 use App\Http\Requests\DeleteAccountRequest;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
-use App\Models\StudentProfile;
-use App\Models\User;
+use App\Services\AuthService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Cookie;
 
 class AuthController extends Controller
 {
+    public function __construct(private readonly AuthService $authService) {}
+
     public function register(RegisterRequest $request): JsonResponse
     {
-        $validated = $request->validated();
-
-        [$user, $token] = DB::transaction(function () use ($validated) {
-            /*
-            |--------------------------------------------------------------------------
-            | Create User
-            |--------------------------------------------------------------------------
-            */
-
-            $user = User::create([
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'password' => $validated['password'],
-                'role' => $validated['role'],
-            ]);
-
-            /*
-            |--------------------------------------------------------------------------
-            | Create Student Profile
-            |--------------------------------------------------------------------------
-            |
-            | Student langsung punya profile akademik sejak registrasi.
-            | NGO tidak dibuatkan StudentProfile.
-            |
-            */
-
-            if ($validated['role'] === 'student') {
-                StudentProfile::create([
-                    'user_id' => $user->id,
-                    'campus_id' => $validated['campus_id'],
-                    'nim' => $validated['nim'],
-                    'study_program' => $validated['study_program'],
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Matching fields
-                    |--------------------------------------------------------------------------
-                    |
-                    | Dikosongkan dulu. Student dapat mengisinya dari Profile.
-                    |
-                    */
-
-                    'interests' => [],
-                    'skills' => [],
-                    'availability' => [],
-                    'location' => null,
-                    'bio' => null,
-                    'avatar_url' => null,
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | Initial completion
-                    |--------------------------------------------------------------------------
-                    |
-                    | Dari 9 field utama profile:
-                    | campus, nim, study program = 3 / 9 = 33%.
-                    |
-                    */
-
-                    'profile_completion' => 33,
-                ]);
-            }
-
-            $token = $user
-                ->createToken('auth-token')
-                ->plainTextToken;
-
-            return [$user, $token];
-        });
+        [$user, $token] = $this->authService->register($request->validated());
 
         return response()->json([
             'message' => 'Registration successful.',
             'user' => (new UserResource($user))->resolve($request),
             'token' => $token,
-        ], 201);
+        ], 201)->withCookie($this->makeAuthCookie($token));
     }
 
     public function login(LoginRequest $request): JsonResponse
     {
         $validated = $request->validated();
+        $result = $this->authService->attemptLogin($validated['email'], $validated['password']);
 
-        $user = User::where(
-            'email',
-            $validated['email'],
-        )->first();
-
-        if (
-            !$user ||
-            !Hash::check(
-                $validated['password'],
-                $user->password,
-            )
-        ) {
-            return response()->json([
-                'message' => 'Invalid credentials.',
-            ], 401);
+        if ($result['status'] === 'invalid_credentials') {
+            return response()->json(['message' => 'Invalid credentials.'], 401);
         }
 
-        if ($user->status === 'suspended') {
-            return response()->json([
-                'message' => 'This account has been suspended.',
-            ], 403);
+        if ($result['status'] === 'suspended') {
+            return response()->json(['message' => 'This account has been suspended.'], 403);
         }
 
-        if ($user->status === 'deleted') {
-            return response()->json([
-                'message' => 'This account has been deleted.',
-            ], 403);
+        if ($result['status'] === 'deleted') {
+            return response()->json(['message' => 'This account has been deleted.'], 403);
         }
-
-        $token = $user
-            ->createToken('volunteer-match')
-            ->plainTextToken;
 
         return response()->json([
             'message' => 'Login successful.',
-            'user' => (new UserResource($user))->resolve($request),
-            'token' => $token,
-        ]);
+            'user' => (new UserResource($result['user']))->resolve($request),
+            'token' => $result['token'],
+        ])->withCookie($this->makeAuthCookie($result['token']));
     }
 
     public function me(Request $request): JsonResponse
@@ -148,48 +61,47 @@ class AuthController extends Controller
 
     public function logout(Request $request): JsonResponse
     {
-        $request
-            ->user()
-            ->currentAccessToken()
-            ?->delete();
+        $request->user()->currentAccessToken()?->delete();
 
         return response()->json([
             'message' => 'Logout successful.',
-        ]);
+        ])->withCookie(Cookie::forget(AttachCookieBearerToken::COOKIE_NAME));
     }
 
     public function deleteAccount(DeleteAccountRequest $request): JsonResponse
     {
-        $validated = $request->validated();
+        $status = $this->authService->deleteAccount(
+            $request->user(),
+            $request->validated()['password']
+        );
 
-        $user = $request->user();
-
-        if (
-            !Hash::check(
-                $validated['password'],
-                $user->password,
-            )
-        ) {
-            return response()->json([
-                'message' => 'Password is incorrect.',
-            ], 422);
+        if ($status === 'invalid_password') {
+            return response()->json(['message' => 'Password is incorrect.'], 422);
         }
 
-        if ($user->status === 'deleted') {
-            return response()->json([
-                'message' => 'Account is already deleted.',
-            ], 409);
+        if ($status === 'already_deleted') {
+            return response()->json(['message' => 'Account is already deleted.'], 409);
         }
-
-        $user->status = 'deleted';
-        $user->save();
-
-        $user
-            ->tokens()
-            ->delete();
 
         return response()->json([
             'message' => 'Account deleted successfully.',
-        ]);
+        ])->withCookie(Cookie::forget(AttachCookieBearerToken::COOKIE_NAME));
+    }
+
+    private function makeAuthCookie(string $token)
+    {
+        $minutes = (int) config('sanctum.expiration', 120);
+
+        return cookie(
+            AttachCookieBearerToken::COOKIE_NAME,
+            $token,
+            $minutes > 0 ? $minutes : 120,
+            '/',
+            null,
+            app()->isProduction(),
+            true,
+            false,
+            'lax'
+        );
     }
 }

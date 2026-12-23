@@ -41,7 +41,7 @@ class StudentProjectQueryTest extends TestCase
 
         for ($i = 1; $i <= 3; $i++) {
             $profile->projects()->create([
-                'title' => 'Project ' . $i,
+                'title' => 'Project '.$i,
                 'description' => 'Testing eager loading',
                 'start_at' => now()->addDays($i),
                 'end_at' => now()->addDays($i + 1),

@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Application;
 use App\Http\Requests\RejectApplicationRequest;
 use App\Http\Resources\ApplicationResource;
-use Illuminate\Http\Request;
+use App\Models\Application;
 use App\Models\Notification;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-
 
 class NgoApplicationReviewController extends Controller
 {
@@ -16,7 +15,7 @@ class NgoApplicationReviewController extends Controller
     {
         $ngoProfile = $request->user()->ngoProfile;
 
-        if (!$ngoProfile) {
+        if (! $ngoProfile) {
             return response()->json([
                 'message' => 'NGO profile not found.',
             ], 404);
@@ -52,7 +51,7 @@ class NgoApplicationReviewController extends Controller
             'user_id' => $application->studentProfile->user_id,
             'type' => 'application_accepted',
             'title' => 'Application Accepted',
-            'message' => 'Your application for ' . $application->project->title . ' has been accepted.',
+            'message' => 'Your application for '.$application->project->title.' has been accepted.',
             'data' => [
                 'application_id' => $application->id,
                 'project_id' => $application->project_id,
@@ -72,7 +71,7 @@ class NgoApplicationReviewController extends Controller
     {
         $ngoProfile = $request->user()->ngoProfile;
 
-        if (!$ngoProfile) {
+        if (! $ngoProfile) {
             return response()->json([
                 'message' => 'NGO profile not found.',
             ], 404);
@@ -95,16 +94,16 @@ class NgoApplicationReviewController extends Controller
         ]);
 
         Notification::create([
-             'user_id' => $application->studentProfile->user_id,
-             'type' => 'application_rejected',
-             'title' => 'Application Rejected',
-             'message' => 'Your application for ' . $application->project->title . ' has been rejected.',
-             'data' => [
-                 'application_id' => $application->id,
-                 'project_id' => $application->project_id,
-                 'rejection_reason' => $validated['rejection_reason'],
+            'user_id' => $application->studentProfile->user_id,
+            'type' => 'application_rejected',
+            'title' => 'Application Rejected',
+            'message' => 'Your application for '.$application->project->title.' has been rejected.',
+            'data' => [
+                'application_id' => $application->id,
+                'project_id' => $application->project_id,
+                'rejection_reason' => $validated['rejection_reason'],
             ],
-       ]);
+        ]);
 
         return response()->json([
             'message' => 'Application rejected successfully.',

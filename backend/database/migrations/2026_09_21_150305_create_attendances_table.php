@@ -10,29 +10,29 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::create('attendances', function (Blueprint $table) {
-        $table->id();
+    {
+        Schema::create('attendances', function (Blueprint $table) {
+            $table->id();
 
-        $table->foreignId('application_id')
-            ->constrained('applications')
-            ->cascadeOnDelete();
+            $table->foreignId('application_id')
+                ->constrained('applications')
+                ->cascadeOnDelete();
 
-        $table->enum('status', [
-            'checked_in',
-            'validated',
-            'absent',
-        ])->default('checked_in');
+            $table->enum('status', [
+                'checked_in',
+                'validated',
+                'absent',
+            ])->default('checked_in');
 
-        $table->timestamp('checked_in_at')->nullable();
-        $table->timestamp('checked_out_at')->nullable();
-        $table->timestamp('validated_at')->nullable();
+            $table->timestamp('checked_in_at')->nullable();
+            $table->timestamp('checked_out_at')->nullable();
+            $table->timestamp('validated_at')->nullable();
 
-        $table->timestamps();
+            $table->timestamps();
 
-        // Satu application hanya punya satu attendance record
-        $table->unique('application_id');
-    });
+            // Satu application hanya punya satu attendance record
+            $table->unique('application_id');
+        });
     }
 
     /**

@@ -104,11 +104,34 @@ Konfigurasi dalam Docker Compose ditujukan untuk development lokal, bukan produc
 
 ## Akun Demo
 
-Tidak tersedia akun demo dengan email/password tetap yang dijamin aktif setelah instalasi.
+Akun demo per role disediakan secara idempoten melalui `DatabaseSeeder` menggunakan password dari `SEED_PASSWORD` di `.env` (lihat [docs/AUDIT.md](docs/AUDIT.md) untuk daftar lengkap email per role):
 
-Untuk percobaan lokal, buat akun Student atau NGO melalui halaman registrasi. Registrasi Student membutuhkan data kampus yang valid.
+- `student@volunteermatch.test` (Student)
+- `ngo@volunteermatch.test` (NGO)
+- `campus@volunteermatch.test` (Campus)
+- `admin@volunteermatch.test` (Admin)
 
-Akun Admin dan Campus harus disiapkan secara terotorisasi oleh pengelola aplikasi. Jangan menyimpan password akun pribadi di README publik.
+## Menjalankan Secara Lokal (Tanpa Docker)
+
+1. **Backend (`backend/`)**:
+   ```bash
+   cd backend
+   cp .env.example .env
+   composer install
+   php artisan key:generate
+   php artisan migrate --seed
+   php artisan serve --port=8000
+   ```
+2. **Frontend (`frontend/`)**:
+   ```bash
+   cd frontend
+   cp .env.example .env.local
+   npm ci
+   npm run dev
+   ```
+3. **Menjalankan Test & Pengecekan**:
+   - Backend: `cd backend && php artisan test`
+   - Frontend: `cd frontend && npm test && npx tsc --noEmit && npm run lint`
 
 ### Alur demo
 
