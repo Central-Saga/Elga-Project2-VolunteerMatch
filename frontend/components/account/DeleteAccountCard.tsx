@@ -120,10 +120,6 @@ export default function DeleteAccountCard({
       );
 
       localStorage.removeItem(
-        "auth_token",
-      );
-
-      localStorage.removeItem(
         "auth_user",
       );
 
@@ -220,7 +216,7 @@ export default function DeleteAccountCard({
                 ease: "easeOut",
               }}
               onMouseDown={(
-                event,
+                event: React.MouseEvent<HTMLDivElement>,
               ) =>
                 event.stopPropagation()
               }

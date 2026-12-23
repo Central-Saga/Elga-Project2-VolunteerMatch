@@ -1,41 +1,42 @@
-export type AuthUser = {
-  id: number;
-  name: string;
-  email: string;
-  role: "student" | "ngo" | "campus" | "admin";
-};
+import { AuthUserSchema, type AuthUser } from "../api/schemas";
+
+export type { AuthUser };
+
+const AUTH_USER_KEY = "auth_user";
 
 export function getStoredUser(): AuthUser | null {
   if (typeof window === "undefined") {
     return null;
   }
 
-  const storedUser = localStorage.getItem("auth_user");
-
+  const storedUser = localStorage.getItem(AUTH_USER_KEY);
   if (!storedUser) {
     return null;
   }
 
   try {
-    return JSON.parse(storedUser) as AuthUser;
+    const parsed = AuthUserSchema.safeParse(JSON.parse(storedUser));
+    return parsed.success ? parsed.data : null;
   } catch {
     return null;
   }
 }
 
-export function getStoredToken(): string | null {
-  if (typeof window === "undefined") {
-    return null;
-  }
-
-  return localStorage.getItem("auth_token");
-}
-
-export function logoutUser() {
+export function setStoredUser(user: AuthUser): void {
   if (typeof window === "undefined") {
     return;
   }
+  localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
+}
 
-  localStorage.removeItem("auth_token");
-  localStorage.removeItem("auth_user");
+export function getStoredToken(): string | null {
+  // Authentication uses httpOnly cookies managed by the backend; never store tokens in localStorage.
+  return null;
+}
+
+export function logoutUser(): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  localStorage.removeItem(AUTH_USER_KEY);
 }
