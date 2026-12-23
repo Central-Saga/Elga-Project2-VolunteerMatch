@@ -12,3 +12,6 @@ Thumbs.db
 .env.production
 .env.prod
 .env.backup
+CLAUDE.md
+AGENTS.md
+.claude/

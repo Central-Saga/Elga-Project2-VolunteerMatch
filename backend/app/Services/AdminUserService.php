@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
 
 class AdminUserService
 {
@@ -37,6 +38,12 @@ class AdminUserService
         $user->save();
         $user->tokens()->delete();
 
+        Log::info('audit.mutation', [
+            'action' => 'user.suspend',
+            'actor_id' => $admin->id,
+            'target_user_id' => $user->id,
+        ]);
+
         return ['code' => 200, 'message' => 'Account suspended successfully.', 'user' => $user->fresh()];
     }
 
@@ -69,6 +76,12 @@ class AdminUserService
         $user->status = 'deleted';
         $user->save();
         $user->tokens()->delete();
+
+        Log::info('audit.mutation', [
+            'action' => 'user.soft_delete',
+            'actor_id' => $admin->id,
+            'target_user_id' => $user->id,
+        ]);
 
         return ['code' => 200, 'message' => 'Account deleted successfully.', 'user' => $user->fresh()];
     }

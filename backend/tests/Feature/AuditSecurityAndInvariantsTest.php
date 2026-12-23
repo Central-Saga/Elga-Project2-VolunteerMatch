@@ -241,4 +241,28 @@ class AuditSecurityAndInvariantsTest extends TestCase
         $this->actingAs($ngo, 'sanctum')->getJson('/api/v1/campus/credentials')->assertForbidden();
         $this->actingAs($campus, 'sanctum')->getJson('/api/v1/admin/users')->assertForbidden();
     }
+
+    public function test_database_seeder_is_idempotent_when_run_twice(): void
+    {
+        $this->seed();
+        $this->seed();
+
+        $this->assertDatabaseCount('users', 4);
+        $this->assertDatabaseCount('campuses', 1);
+    }
+
+    public function test_health_endpoint_and_security_headers_and_proxy_ip(): void
+    {
+        $response = $this->withHeaders([
+            'X-Forwarded-For' => '203.0.113.42',
+        ])->getJson('/api/v1/health');
+
+        $response->assertOk()
+            ->assertJsonPath('data.status', 'ok')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Frame-Options', 'DENY')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+            ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+            ->assertHeaderMissing('X-Powered-By');
+    }
 }

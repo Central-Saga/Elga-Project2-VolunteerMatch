@@ -76,8 +76,8 @@ class DatabaseSeeder extends Seeder
             [
                 'organization_name' => 'Yayasan Peduli Nusantara',
                 'description' => 'Organisasi sosial untuk pendidikan dan lingkungan.',
-                'website' => 'https://pedulinusantara.example.org',
-                'verification_status' => 'verified',
+                'contact_email' => 'ngo@volunteermatch.test',
+                'verification_status' => 'approved',
             ]
         );
 

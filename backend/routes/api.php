@@ -25,6 +25,8 @@ use App\Http\Controllers\StudentApplicationController;
 use App\Http\Controllers\StudentAttendanceController;
 use App\Http\Controllers\StudentCredentialController;
 use App\Http\Controllers\StudentProjectController;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 $registerApiRoutes = function (): void {
@@ -39,7 +41,34 @@ $registerApiRoutes = function (): void {
             'login',
         ])->middleware('throttle:10,1');
 
-        Route::middleware('auth:sanctum')->group(function () {
+        Route::get('/health', function () {
+            $dbOk = true;
+            try {
+                DB::select('SELECT 1');
+            } catch (Throwable) {
+                $dbOk = false;
+            }
+
+            $cacheOk = true;
+            try {
+                Cache::put('health_probe', 'ok', 5);
+                $cacheOk = Cache::get('health_probe') === 'ok';
+            } catch (Throwable) {
+                $cacheOk = false;
+            }
+
+            $healthy = $dbOk && $cacheOk;
+
+            return response()->json([
+                'status' => $healthy ? 'ok' : 'degraded',
+                'checks' => [
+                    'database' => $dbOk ? 'up' : 'down',
+                    'cache' => $cacheOk ? 'up' : 'down',
+                ],
+            ], $healthy ? 200 : 503);
+        });
+
+        Route::middleware('auth:sanctum')->scopeBindings()->group(function () {
             Route::get('/me', [
                 AuthController::class,
                 'me',
@@ -72,7 +101,34 @@ $registerApiRoutes = function (): void {
         [NgoVerificationController::class, 'downloadEvidence']
     )->name('ngo.verification.evidence')->middleware('signed');
 
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/health', function () {
+        $dbOk = true;
+        try {
+            DB::select('SELECT 1');
+        } catch (Throwable) {
+            $dbOk = false;
+        }
+
+        $cacheOk = true;
+        try {
+            Cache::put('health_probe', 'ok', 5);
+            $cacheOk = Cache::get('health_probe') === 'ok';
+        } catch (Throwable) {
+            $cacheOk = false;
+        }
+
+        $healthy = $dbOk && $cacheOk;
+
+        return response()->json([
+            'status' => $healthy ? 'ok' : 'degraded',
+            'checks' => [
+                'database' => $dbOk ? 'up' : 'down',
+                'cache' => $cacheOk ? 'up' : 'down',
+            ],
+        ], $healthy ? 200 : 503);
+    });
+
+    Route::middleware('auth:sanctum')->scopeBindings()->group(function () {
 
         Route::get('/notifications', [
             NotificationController::class,
