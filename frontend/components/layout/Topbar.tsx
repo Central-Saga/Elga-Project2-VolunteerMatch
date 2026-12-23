@@ -80,23 +80,18 @@ export default function Topbar({
   ] = useState(false);
 
   useEffect(() => {
-    const token =
-      localStorage.getItem("auth_token");
+    const user =
+      localStorage.getItem("auth_user");
 
-    if (!token) {
+    if (!user) {
       return;
     }
 
-    async function loadUnreadCount(
-      authToken: string,
-    ) {
+    async function loadUnreadCount() {
       try {
         const response =
           await apiFetch<NotificationResponse>(
             "/notifications",
-            {
-              token: authToken,
-            },
           );
 
         setUnreadCount(
@@ -107,7 +102,7 @@ export default function Topbar({
       }
     }
 
-    loadUnreadCount(token);
+    loadUnreadCount();
   }, []);
 
   function isActive(

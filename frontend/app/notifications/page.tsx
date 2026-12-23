@@ -31,27 +31,13 @@ export default function NotificationsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    const token = localStorage.getItem("auth_token");
-
-    if (!token) {
-      router.push("/login");
-      return;
-    }
-
-    loadNotifications(token);
-  }, [router]);
-
-  async function loadNotifications(token: string) {
+  async function loadNotifications() {
     try {
       setLoading(true);
       setError("");
 
       const response = await apiFetch<NotificationResponse>(
         "/notifications",
-        {
-          token,
-        },
       );
 
       setNotifications(response.data);
@@ -67,15 +53,21 @@ export default function NotificationsPage() {
     }
   }
 
+  useEffect(() => {
+    const user = localStorage.getItem("auth_user");
+
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+
+    void loadNotifications();
+  }, [router]);
+
   async function markAsRead(id: number) {
-    const token = localStorage.getItem("auth_token");
-
-    if (!token) return;
-
     try {
       await apiFetch(`/notifications/${id}/read`, {
         method: "POST",
-        token,
       });
 
       setNotifications((current) =>
@@ -101,14 +93,9 @@ export default function NotificationsPage() {
   }
 
   async function markAllAsRead() {
-    const token = localStorage.getItem("auth_token");
-
-    if (!token) return;
-
     try {
       await apiFetch("/notifications/read-all", {
         method: "POST",
-        token,
       });
 
       setNotifications((current) =>

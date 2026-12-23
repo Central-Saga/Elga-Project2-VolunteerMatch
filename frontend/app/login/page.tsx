@@ -231,11 +231,6 @@ export default function LoginPage() {
     result: AuthResponse,
   ) {
     localStorage.setItem(
-      "auth_token",
-      result.token,
-    );
-
-    localStorage.setItem(
       "auth_user",
       JSON.stringify(
         result.user,
