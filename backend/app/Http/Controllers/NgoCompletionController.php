@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Application;
-use App\Models\Completion;
 use App\Http\Requests\ConfirmCompletionRequest;
 use App\Http\Resources\CompletionResource;
+use App\Models\Application;
+use App\Models\Completion;
 
 class NgoCompletionController extends Controller
 {
@@ -21,7 +21,7 @@ class NgoCompletionController extends Controller
         // Attendance wajib sudah divalidasi
         $attendance = $application->attendance;
 
-        if (!$attendance || $attendance->status !== 'validated') {
+        if (! $attendance || $attendance->status !== 'validated') {
             return response()->json([
                 'message' => 'Attendance must be validated before completion.',
             ], 422);

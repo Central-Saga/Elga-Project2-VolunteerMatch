@@ -16,7 +16,7 @@ class CredentialVerificationController extends Controller
             ->where('credential_number', $credentialNumber)
             ->first();
 
-        if (!$credential) {
+        if (! $credential) {
             return response()->json([
                 'valid' => false,
                 'message' => 'Credential not found.',

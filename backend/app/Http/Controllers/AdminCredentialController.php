@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Credential;
-use App\Models\Notification;
 use App\Http\Requests\RevokeCredentialRequest;
 use App\Http\Resources\CredentialResource;
-use Illuminate\Support\Facades\Gate;
+use App\Models\Credential;
+use App\Models\Notification;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class AdminCredentialController extends Controller
 {
@@ -46,15 +46,15 @@ class AdminCredentialController extends Controller
         ]);
 
         $credential->load([
-    'application.project',
-    'application.studentProfile',
-]);
+            'application.project',
+            'application.studentProfile',
+        ]);
 
         Notification::create([
             'user_id' => $credential->application->studentProfile->user_id,
             'type' => 'credential_revoked',
             'title' => 'Credential Revoked',
-            'message' => 'Your credential for ' . $credential->application->project->title . ' has been revoked.',
+            'message' => 'Your credential for '.$credential->application->project->title.' has been revoked.',
             'data' => [
                 'application_id' => $credential->application_id,
                 'project_id' => $credential->application->project_id,

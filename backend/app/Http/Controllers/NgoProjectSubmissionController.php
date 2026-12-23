@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Project;
 use App\Http\Resources\ProjectResource;
-use Illuminate\Support\Facades\Gate;
+use App\Models\Project;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class NgoProjectSubmissionController extends Controller
 {
@@ -13,7 +13,7 @@ class NgoProjectSubmissionController extends Controller
     {
         $ngoProfile = $request->user()->ngoProfile;
 
-        if (!$ngoProfile) {
+        if (! $ngoProfile) {
             return response()->json([
                 'message' => 'NGO profile not found.',
             ], 404);

@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Application;
-use App\Models\Project;
 use App\Http\Requests\StoreApplicationRequest;
 use App\Http\Resources\ApplicationResource;
-use Illuminate\Http\Request;
+use App\Models\Application;
 use App\Models\Notification;
+use App\Models\Project;
+use Illuminate\Http\Request;
 
 class StudentApplicationController extends Controller
 {
@@ -15,7 +15,7 @@ class StudentApplicationController extends Controller
     {
         $studentProfile = $request->user()->studentProfile;
 
-        if (!$studentProfile) {
+        if (! $studentProfile) {
             return response()->json([
                 'message' => 'Student profile not found. Please complete your profile first.',
             ], 404);
@@ -68,11 +68,11 @@ class StudentApplicationController extends Controller
             'user_id' => $project->ngoProfile->user_id,
             'type' => 'new_application',
             'title' => 'New Volunteer Application',
-            'message' => 'A student applied to your project: ' . $project->title,
+            'message' => 'A student applied to your project: '.$project->title,
             'data' => [
-            'application_id' => $application->id,
-            'project_id' => $project->id,
-        ],
+                'application_id' => $application->id,
+                'project_id' => $project->id,
+            ],
         ]);
 
         return response()->json([
@@ -88,7 +88,7 @@ class StudentApplicationController extends Controller
     {
         $studentProfile = $request->user()->studentProfile;
 
-        if (!$studentProfile) {
+        if (! $studentProfile) {
             return response()->json([
                 'message' => 'Student profile not found.',
             ], 404);

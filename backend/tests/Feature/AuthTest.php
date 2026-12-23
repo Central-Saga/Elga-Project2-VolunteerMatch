@@ -48,7 +48,7 @@ class AuthTest extends TestCase
             'email' => 'login@example.com',
             'password' => 'Password123!',
         ])->assertOk()
-          ->assertJsonStructure(['user', 'token']);
+            ->assertJsonStructure(['user', 'token']);
     }
 
     public function test_login_rejects_invalid_password(): void

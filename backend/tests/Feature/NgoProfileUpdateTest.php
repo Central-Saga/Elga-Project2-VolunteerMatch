@@ -75,7 +75,7 @@ class NgoProfileUpdateTest extends TestCase
             'organization_name' => 'Changed Foundation',
             'contact_email' => 'invalid-email',
         ])->assertStatus(422)
-          ->assertJsonValidationErrors(['contact_email']);
+            ->assertJsonValidationErrors(['contact_email']);
 
         $this->assertDatabaseHas('ngo_profiles', [
             'id' => $profile->id,

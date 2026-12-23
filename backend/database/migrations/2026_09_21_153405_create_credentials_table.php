@@ -10,35 +10,35 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::create('credentials', function (Blueprint $table) {
-        $table->id();
+    {
+        Schema::create('credentials', function (Blueprint $table) {
+            $table->id();
 
-        $table->foreignId('application_id')
-            ->constrained('applications')
-            ->cascadeOnDelete();
+            $table->foreignId('application_id')
+                ->constrained('applications')
+                ->cascadeOnDelete();
 
-        $table->string('credential_number')->unique();
+            $table->string('credential_number')->unique();
 
-        $table->string('title');
+            $table->string('title');
 
-        $table->timestamp('issued_at');
+            $table->timestamp('issued_at');
 
-        $table->enum('status', [
-            'active',
-            'revoked',
-        ])->default('active');
+            $table->enum('status', [
+                'active',
+                'revoked',
+            ])->default('active');
 
-        $table->timestamp('revoked_at')->nullable();
+            $table->timestamp('revoked_at')->nullable();
 
-        $table->text('revocation_reason')->nullable();
+            $table->text('revocation_reason')->nullable();
 
-        $table->timestamps();
+            $table->timestamps();
 
-        // Satu application hanya boleh memiliki satu credential
-        $table->unique('application_id');
-    });
-}
+            // Satu application hanya boleh memiliki satu credential
+            $table->unique('application_id');
+        });
+    }
 
     /**
      * Reverse the migrations.

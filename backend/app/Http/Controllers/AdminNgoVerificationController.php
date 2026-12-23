@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\NgoProfile;
-use App\Models\VerificationRecord;
 use App\Http\Requests\RejectNgoVerificationRequest;
 use App\Http\Resources\NgoProfileResource;
 use App\Http\Resources\VerificationRecordResource;
+use App\Models\NgoProfile;
+use App\Models\VerificationRecord;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -48,7 +48,7 @@ class AdminNgoVerificationController extends Controller
 
         $ngoProfile = NgoProfile::find($verification->ngo_id);
 
-        if (!$ngoProfile) {
+        if (! $ngoProfile) {
             return response()->json([
                 'message' => 'NGO profile not found.',
             ], 404);
@@ -88,7 +88,7 @@ class AdminNgoVerificationController extends Controller
 
         $ngoProfile = NgoProfile::find($verification->ngo_id);
 
-        if (!$ngoProfile) {
+        if (! $ngoProfile) {
             return response()->json([
                 'message' => 'NGO profile not found.',
             ], 404);

@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Project;
 use App\Http\Requests\PaginationRequest;
 use App\Http\Requests\RejectProjectRequest;
 use App\Http\Resources\ProjectResource;
+use App\Models\Project;
 use App\Support\ApiPagination;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;

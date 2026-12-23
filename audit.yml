@@ -1,0 +1,33 @@
+version: 1
+project:
+  name: Volunteer Match
+  repository: Central-Saga/Elga-Project2-VolunteerMatch
+
+stack:
+  backend:
+    framework: laravel
+    path: backend
+    php: "8.3+"
+    test_command: "php artisan test"
+    lint_command: "./vendor/bin/pint --test"
+    static_analysis_command: "./vendor/bin/phpstan analyse"
+  frontend:
+    framework: nextjs
+    path: frontend
+    node: "20+"
+    test_command: "npm test"
+    typecheck_command: "npx tsc --noEmit"
+    lint_command: "npm run lint"
+
+docs:
+  prd: docs/PRD.md
+  audit: docs/AUDIT.md
+  readme: README.md
+
+seed:
+  password_env: SEED_PASSWORD
+  accounts:
+    student: student@volunteermatch.test
+    ngo: ngo@volunteermatch.test
+    campus: campus@volunteermatch.test
+    admin: admin@volunteermatch.test

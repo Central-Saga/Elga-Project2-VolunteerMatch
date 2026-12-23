@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\CredentialResource;
 use App\Models\Application;
 use App\Models\Credential;
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use App\Models\Notification;
-use App\Http\Resources\CredentialResource;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 
 class NgoCredentialController extends Controller
 {
@@ -26,7 +26,7 @@ class NgoCredentialController extends Controller
         // Attendance harus validated
         $attendance = $application->attendance;
 
-        if (!$attendance || $attendance->status !== 'validated') {
+        if (! $attendance || $attendance->status !== 'validated') {
             return response()->json([
                 'message' => 'Attendance must be validated before issuing a credential.',
             ], 422);
@@ -35,7 +35,7 @@ class NgoCredentialController extends Controller
         // Completion harus confirmed
         $completion = $application->completion;
 
-        if (!$completion || $completion->status !== 'confirmed') {
+        if (! $completion || $completion->status !== 'confirmed') {
             return response()->json([
                 'message' => 'Completion must be confirmed before issuing a credential.',
             ], 422);
@@ -51,7 +51,7 @@ class NgoCredentialController extends Controller
 
         $credential = Credential::create([
             'application_id' => $application->id,
-            'credential_number' => 'VM-' . now()->format('Ymd') . '-' . strtoupper(Str::random(8)),
+            'credential_number' => 'VM-'.now()->format('Ymd').'-'.strtoupper(Str::random(8)),
             'title' => 'Volunteer Participation Certificate',
             'issued_at' => now(),
             'status' => 'active',
@@ -61,7 +61,7 @@ class NgoCredentialController extends Controller
             'user_id' => $application->studentProfile->user_id,
             'type' => 'credential_issued',
             'title' => 'Credential Issued',
-            'message' => 'Your credential for ' . $application->project->title . ' has been issued.',
+            'message' => 'Your credential for '.$application->project->title.' has been issued.',
             'data' => [
                 'application_id' => $application->id,
                 'project_id' => $application->project_id,

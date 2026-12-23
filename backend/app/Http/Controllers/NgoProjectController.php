@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Project;
+use App\Http\Requests\PaginationRequest;
 use App\Http\Requests\StoreProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
 use App\Http\Resources\ProjectResource;
-use App\Http\Requests\PaginationRequest;
+use App\Models\Project;
 use App\Support\ApiPagination;
 
 class NgoProjectController extends Controller
